@@ -1,0 +1,29 @@
+# For more options and information see
+# http://rptl.io/configtxt
+
+dtparam=audio=on
+camera_auto_detect=1
+display_auto_detect=0
+auto_initramfs=1
+
+# Enable DRM VC4 V3D driver
+dtoverlay=vc4-kms-v3d
+max_framebuffers=2
+disable_fw_kms_setup=1
+arm_64bit=1
+disable_overscan=1
+arm_boost=1
+
+[cm4]
+otg_mode=1
+
+[cm5]
+dtoverlay=dwc2,dr_mode=host
+
+[pi5]
+dtoverlay=nospi10
+
+[all]
+# 3.5" Pimoroni HyperPixel — 3B's working config (swapped timing + rotate=2)
+dtoverlay=vc4-kms-dpi-generic,rgb666-padhi,backlight-gpio=19,hactive=800,hfp=50,hsync=20,hbp=50,vactive=480,vfp=3,vsync=2,vbp=3,clock-frequency=32000000,rotate=2
+dtoverlay=i2c-gpio,i2c_gpio_sda=10,i2c_gpio_scl=11,i2c_gpio_delay_us=4,bus=3

@@ -1,0 +1,31 @@
+# dta-rpi4b Session State (2026-12-27)
+
+## Display: WORKING ✅
+- 3.5" HyperPixel PIM297 on Pi 4B (192.168.1.121)
+- Config: `vc4-kms-dpi-generic,rgb666-padhi,backlight-gpio=19,hactive=800,hfp=50,hsync=20,hbp=50,vactive=480,vfp=3,vsync=2,vbp=3,clock-frequency=32000000,rotate=2`
+- Touch: Python 3 daemon at `/usr/local/bin/hyperpixel-touch3.py`, service active
+- Backlight: GPIO 19
+- Kiosk: Chromium at 8765, HTTP 200
+
+## Touch: WORKING ✅
+- Controller: ADS7846 at 0x5c on i2c bus 3
+- Input device: HyperpixelTouch (event5, mouse1)
+- Service: `/usr/lib/systemd/system/hyperpixel-touch.service`
+
+## Network/Hotspot: WORKING ✅
+- Hotspot: `mascot-8110` on wlan0 (10.42.0.1)
+- SearXNG: port 8080
+- Router: 127.0.0.1:8000 (FastAPI)
+
+## Router: PARTIAL
+- Code: `/home/dta/mascot/router.py` on 4B
+- Endpoints: /health, /nodes, /nodes/register, /nodes/unregister, /comment
+- 8110 gets 409 on search/llm search — needs investigation
+
+## Known Issues
+1. Firmware bug: vc4-kms-dpi-generic ignores vertical timing params (works anyway)
+2. Legacy DPI mode doesn't work on kernel 6.18
+3. 8110 search/llm search fails with 409
+
+## Repo
+- github.com/DigitalTA/dta-rpi4b-hyperpixel35 (public)
