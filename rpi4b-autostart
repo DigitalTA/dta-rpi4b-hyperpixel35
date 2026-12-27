@@ -10,7 +10,7 @@ for i in $(seq 1 60); do
 done
 sleep 6
 wlr-randr --output HDMI-A-1 --off 2>/dev/null || true
-wlr-randr --output DPI-1 --pos 0,0 --transform 2 --auto 2>/dev/null || true
+wlr-randr --output DPI-1 --pos 0,0 --transform 90 2>/dev/null || true
 chromium --ozone-platform=wayland --no-sandbox --kiosk --password-store=basic http://localhost:8765/console-touch.html >/tmp/chromium-kiosk.log 2>&1 &
 for i in $(seq 1 20); do
   pgrep -f 'chromium.*console-touch' >/dev/null && break
