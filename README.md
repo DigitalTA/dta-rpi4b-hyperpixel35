@@ -1,39 +1,29 @@
 # dta-rpi4b-hyperpixel35
 
-⚠️ **NOT WORKING YET** — Pi 4B display output is blank. Hardware/software investigation in progress.
+## 3.5" Pimoroni HyperPixel (PIM297) on Raspberry Pi 4B
 
-3.5" Pimoroni HyperPixel (PIM297) on Raspberry Pi 4B.
+### Current Status
+- **Display**: Working — fullscreen landscape, kiosk running (HTTP 200)
+- **Touch**: Not working — hyperpixel-touch service fails (Python 2 syntax, needs Python 3 conversion)
+- **Backlight**: Working (GPIO 19)
 
-## Hardware
-- Pi 4B (BCM2711, kernel 6.18.65+rpt-rpi-v8)
-- 3.5" HyperPixel PIM297 — 800x480, RGB666, DPI mode 6
-- Backlight: GPIO 19
-- Touch: i2c-gpio (SDA=10, SCL=11), controller 0x5c, bus 3
-- Direct GPIO connection (no ribbon cable)
-
-## Status
-- **Backlight**: working (GPIO 19)
-- **Touch**: working (i2c bus 3, controller 0x5c)
-- **Display**: blank — no output on screen
-- **Kiosk**: running (Chromium, console-touch.html, HTTP 200)
-
-## Known Issues
-1. **Firmware bug confirmed**: `vc4-kms-dpi-generic` applies horizontal timing values from config.txt (hfp=0, hsync=50, hbp=20) but **ignores vertical values** (vfp=3 instead of 1, vbp=7 instead of 2, vsync=10 instead of 3) and clock-frequency (29.5MHz instead of 32MHz)
-2. `vc4-kms-dpi-hyperpixel4` overlay: wrong type (designed for SPI panel, not DPI) — showed distorted output
-3. Same config worked on Pi 3B with this exact panel — suggests 4B DPI hardware issue
-
-## Target Config
+### Working Config (vc4-kms-dpi-generic with 3B timing values)
 ```
-dtoverlay=vc4-kms-dpi-generic,rgb666-padhi,backlight-gpio=19,hactive=800,hfp=0,hsync=50,hbp=20,vactive=480,vfp=1,vsync=3,vbp=2,clock-frequency=32000000
+dtoverlay=vc4-kms-dpi-generic,rgb666-padhi,backlight-gpio=19,hactive=800,hfp=50,hsync=20,hbp=50,vactive=480,vfp=3,vsync=2,vbp=3,clock-frequency=32000000,rotate=2
 dtoverlay=i2c-gpio,i2c_gpio_sda=10,i2c_gpio_scl=11,i2c_gpio_delay_us=4,bus=3
 ```
 
-## Pimoroni Official Timings
-```
-hdmi_timings=800 0 50 20 50 480 1 3 2 3 0 0 0 60 0 32000000 6
-```
+### Known Issues
+1. **Firmware bug**: `vc4-kms-dpi-generic` ignores vertical timing params (vfp=3, vbp=7, vsync=10 instead of 1,2,3) and clock-frequency (29.5MHz vs 32MHz). Horizontal params apply correctly.
+2. **Touch**: `hyperpixel-touch` binary is Python 2 — fails on Debian 13 (Python 3). i2c bus 3 detects controller 0x5c (ADS7846).
+3. **Legacy DPI mode**: `enable_dpi_lcd=1`, `dpi_mode=87` doesn't create connector on kernel 6.18.
 
-## History
-- Same config worked on Pi 3B with this exact panel
-- 4B shows blank screen (firmware bug + possible hardware issue)
-- Emails sent to rool: firmware bug report, hardware help request
+### What Works
+- 3B's config (swapped timing values + rotate=2) works on 4B
+- KMS overlay creates DPI-1 connector (800x480)
+- Touch controller detected on i2c bus 3 (0x5c)
+
+### What Doesn't Work
+- Pimoroni `hyperpixel-touch` binary (Python 2 syntax)
+- Legacy DPI mode on kernel 6.18
+- `vc4-kms-dpi-hyperpixel4` overlay (wrong panel type)
