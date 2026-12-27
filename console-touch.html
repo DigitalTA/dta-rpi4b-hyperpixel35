@@ -792,6 +792,18 @@ window.addEventListener('pagehide', () => { if (recording) stopRecording(); });
 
 poll();
 setInterval(poll, 5000);
+n// Poll for reload flag
+setInterval(() => {
+  fetch('/reload.flag?' + Date.now(), {cache: 'no-store'})
+    .then(r => r.text())
+    .then(ts => {
+      if (ts && ts !== window._lastReload) {
+        window._lastReload = ts;
+        window.location.reload();
+      }
+    })
+    .catch(() => {});
+}, 3000);
 </script>
 </body>
 </html>
