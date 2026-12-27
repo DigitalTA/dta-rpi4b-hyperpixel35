@@ -1,5 +1,7 @@
 # dta-rpi4b-hyperpixel35
 
+⚠️ **NOT WORKING YET** — Pi 4B display output is blank. Hardware/software investigation in progress.
+
 3.5" Pimoroni HyperPixel (PIM297) on Raspberry Pi 4B.
 
 ## Hardware
@@ -12,14 +14,13 @@
 ## Status
 - **Backlight**: working (GPIO 19)
 - **Touch**: working (i2c bus 3, controller 0x5c)
-- **Display**: partially working — shows content but distorted
-  - `vc4-kms-dpi-generic` overlay: horizontal params apply correctly, vertical params ignored (firmware bug)
-  - `vc4-kms-dpi-hyperpixel4`: wrong overlay (SPI panel, not DPI)
-- **Kiosk**: running (Chromium, console-touch.html)
+- **Display**: blank — no output on screen
+- **Kiosk**: running (Chromium, console-touch.html, HTTP 200)
 
 ## Known Issues
-1. **Firmware bug**: `vc4-kms-dpi-generic` applies horizontal timing values from config.txt but ignores vertical values (vfp, vbp, vsync) and clock-frequency
-2. **Display distortion**: screen shows content but only ~2/3 used, horizontally mirrored, rest white
+1. **Firmware bug confirmed**: `vc4-kms-dpi-generic` applies horizontal timing values from config.txt (hfp=0, hsync=50, hbp=20) but **ignores vertical values** (vfp=3 instead of 1, vbp=7 instead of 2, vsync=10 instead of 3) and clock-frequency (29.5MHz instead of 32MHz)
+2. `vc4-kms-dpi-hyperpixel4` overlay: wrong type (designed for SPI panel, not DPI) — showed distorted output
+3. Same config worked on Pi 3B with this exact panel — suggests 4B DPI hardware issue
 
 ## Target Config
 ```
@@ -34,5 +35,5 @@ hdmi_timings=800 0 50 20 50 480 1 3 2 3 0 0 0 60 0 32000000 6
 
 ## History
 - Same config worked on Pi 3B with this exact panel
-- 4B shows distorted output (firmware bug + possible hardware issue)
+- 4B shows blank screen (firmware bug + possible hardware issue)
 - Emails sent to rool: firmware bug report, hardware help request
