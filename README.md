@@ -1,3 +1,5 @@
+> ⚓ This repo is mostly for archival. If anything here helps you figure things out, good.
+
 # dta-rpi4b-hyperpixel35
 
 ## 3.5" Pimoroni HyperPixel (PIM297) on Raspberry Pi 4B
