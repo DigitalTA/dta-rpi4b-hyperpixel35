@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<title>Mascot Touch Console</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0f14;
+    --panel: #111a22;
+    --line: #263241;
+    --text: #e8eef7;
+    --muted: #9fb0c3;
+    --dim: #7f90a3;
+    --accent: #2affc0;
+    --blue: #8fd3ff;
+    --amber: #ffcc66;
+    --danger: #ff8a8a;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    overscroll-behavior: none;
+  }
+  body {
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #app {
+    height: 100dvh;
+    height: 100svh;
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px 6px;
+  }
+  .brand {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: .01em;
+  }
+  #net {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #soundBtn {
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  #soundBtn[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #06231b;
+  }
+  #dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px rgba(42, 255, 192, .8);
+  }
+  #dot.off {
+    background: #ff6b6b;
+    box-shadow: none;
+  }
+  #statusbar {
+    padding: 0 12px 8px;
+  }
+  .status-main {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: center;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  .status-main .k { color: var(--muted); }
+  .status-main .v { color: var(--text); }
+  #error {
+    margin-top: 6px;
+    color: var(--danger);
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  #main {
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 12px 12px;
+  }
+  #lineCard {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    flex: 1 0 auto;
+    min-height: 140px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--panel);
+  }
+  #line {
+    font-size: 20px;
+    line-height: 1.35;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  #query {
+    color: var(--blue);
+    font-size: 14px;
+    line-height: 1.35;
+    white-space: pre-wrap;
+  }
+  #query:empty { display: none; }
+  #mascotStatus {
+    min-height: 18px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  #mascotStatus.error { color: var(--danger); }
+  details {
+    margin-top: 12px;
+    padding: 0 12px 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--panel);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    min-height: 54px;
+    padding: 0 2px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after {
+    content: "+";
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 22px;
+  }
+  details[open] summary::after { content: "−"; }
+  .settings, .voice {
+    display: grid;
+    gap: 10px;
+    padding-top: 4px;
+  }
+  .field {
+    display: grid;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  textarea, input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #33414f;
+    border-radius: 10px;
+    background: #0b1118;
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;
+  }
+  textarea {
+    min-height: 96px;
+    resize: vertical;
+  }
+  .settings-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+    font-size: 16px;
+  }
+  .check input {
+    width: 24px;
+    height: 24px;
+    flex: 0 0 auto;
+  }
+  button {
+    appearance: none;
+    min-height: 56px;
+    padding: 12px 16px;
+    border: 1px solid #33414f;
+    border-radius: 14px;
+    background: #1b2530;
+    color: var(--text);
+    font: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    touch-action: manipulation;
+  }
+  button:active { transform: scale(.98); }
+  button:disabled { opacity: .45; }
+  button.primary {
+    background: #1d4ed8;
+    border-color: #2563eb;
+  }
+  button.warn {
+    background: #2a1a1a;
+    border-color: #6b3a3a;
+    color: #ffb4b4;
+  }
+  button.active {
+    background: #1d4ed8;
+    border-color: #2563eb;
+  }
+  #primary {
+    display: grid;
+    gap: 8px;
+    padding: 0 12px 10px;
+  }
+  .primary-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .mode-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .mode-row button {
+    min-height: 52px;
+    padding: 8px 4px;
+    font-size: 15px;
+  }
+  .mode-row button.active {
+    background: #1d4ed8;
+    border-color: #2563eb;
+  }
+  .auto-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 16px;
+  }
+  .auto-row .check { flex: 0 0 auto; }
+  .voice-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .voice-buttons button {
+    min-height: 52px;
+    font-size: 17px;
+  }
+  .voice-note {
+    margin: 0;
+    color: var(--dim);
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  #voiceStatus, #mascotStatus {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  #voiceStatus.error { color: var(--danger); }
+  .hint {
+    margin: 0;
+    color: var(--dim);
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .full-status {
+    display: grid;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .full-status .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid #1b2530;
+  }
+  .full-status .row:last-child { border-bottom: 0; }
+  .full-status .k { color: var(--muted); }
+  .full-status .v { text-align: right; }
+  @media (max-height: 700px) {
+    #lineCard { min-height: 140px; }
+    #line { font-size: 18px; }
+    button { min-height: 52px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">Mascot Touch <span id="net">connecting…</span></div>
+    <div class="header-right">
+      <button id="soundBtn" type="button" aria-pressed="false">Enable sound</button>
+      <span id="dot"></span>
+    </div>
+  </header>
+
+  <section id="statusbar" aria-live="polite">
+    <div class="status-main">
+      <span><span class="k">State</span> <span class="v" id="state">Live</span></span>
+      <span><span class="k">Mode</span> <span class="v" id="modeLabel">reactor</span></span>
+      <span><span class="k">Latency</span> <span class="v" id="latency">— ms</span></span>
+      <span><span class="k">Last</span> <span class="v" id="last">—</span></span>
+    </div>
+    <div id="error" hidden></div>
+  </section>
+
+  <main id="main">
+    <section id="lineCard">
+      <div id="line" aria-live="polite">No line yet</div>
+      <div id="query" hidden></div>
+      <div id="mascotStatus"></div>
+    </section>
+
+    <details id="statusDetails">
+      <summary>Status</summary>
+      <div id="statusDetail" class="full-status"></div>
+    </details>
+
+    <details id="settingsDetails">
+      <summary>Settings</summary>
+      <div class="settings">
+        <label class="field">Context <textarea id="context" rows="3" placeholder="Paste chat/context here"></textarea></label>
+        <label class="field">Persona / expert / scenario <textarea id="persona" rows="3" placeholder="e.g. expert on astrophysics in a 1920s observatory"></textarea></label>
+        <div class="settings-row">
+          <label class="field">Max words <input id="maxWords" type="number" min="1" step="1" value="150"></label>
+          <label class="field">Search sentences <input id="searchSentences" type="number" min="1" max="5" step="1" value="2"></label>
+        </div>
+        <button id="saveSettings" type="button">Save settings</button>
+        <label class="check"><input type="checkbox" id="autoCheck"> Auto</label>
+      </div>
+    </details>
+
+    <details id="voiceDetails">
+      <summary>Voice</summary>
+      <div class="voice">
+        <p class="voice-note">No speakers fitted on the 4B; connect the 3.5mm jack for audio.</p>
+        <div class="voice-buttons">
+          <button id="speak" type="button">Speak line</button>
+          <button id="listen" type="button">Listen</button>
+          <button id="talkHold" type="button">Hold to talk</button>
+          <button id="stopPlayback" type="button" class="warn">STFU</button>
+        </div>
+        <div id="voiceStatus">Idle</div>
+        <p class="hint">Hold the button (or Space) to talk; release to stop. Mic needs HTTPS or localhost.</p>
+      </div>
+    </details>
+  </main>
+
+  <footer id="primary">
+    <div class="primary-row">
+      <button id="pause" class="primary" type="button">Pause</button>
+      <button id="skip" type="button">Skip</button>
+      <button id="next" class="primary" type="button">Next line</button>
+      <button id="autoBtn" class="auto-toggle" type="button" aria-pressed="false">Auto: Off</button>
+    </div>
+    <div class="mode-row" id="modeRow">
+      <button type="button" data-mode="reactor">Reactor</button>
+      <button type="button" data-mode="friends">Friends</button>
+      <button type="button" data-mode="cohost">Cohost</button>
+      <button type="button" data-mode="facts">Facts</button>
+    </div>
+  </footer>
+</div>
+<audio id="voiceAudio" hidden></audio>
+
+<script type="module">
+import { enableAudio, isAudioUnlocked } from './audio-unlock.js?v=touch1';
+
+const params = new URLSearchParams(location.search);
+const netEl = document.getElementById('net');
+const dotEl = document.getElementById('dot');
+const soundBtn = document.getElementById('soundBtn');
+const stateEl = document.getElementById('state');
+const modeLabel = document.getElementById('modeLabel');
+const latencyEl = document.getElementById('latency');
+const lastEl = document.getElementById('last');
+const errorEl = document.getElementById('error');
+const lineEl = document.getElementById('line');
+const queryEl = document.getElementById('query');
+const mascotStatusEl = document.getElementById('mascotStatus');
+const statusDetailEl = document.getElementById('statusDetail');
+const contextEl = document.getElementById('context');
+const personaEl = document.getElementById('persona');
+const maxWordsEl = document.getElementById('maxWords');
+const searchSentencesEl = document.getElementById('searchSentences');
+const saveSettingsBtn = document.getElementById('saveSettings');
+const autoEl = document.getElementById('autoBtn');
+const autoCheck = document.getElementById('autoCheck');
+const pauseBtn = document.getElementById('pause');
+const skipBtn = document.getElementById('skip');
+const nextBtn = document.getElementById('next');
+const modeButtons = [...document.querySelectorAll('#modeRow button[data-mode]')];
+const speakBtn = document.getElementById('speak');
+const listenBtn = document.getElementById('listen');
+const talkHold = document.getElementById('talkHold');
+const stopPlaybackBtn = document.getElementById('stopPlayback');
+const voiceStatus = document.getElementById('voiceStatus');
+const voiceAudio = document.getElementById('voiceAudio');
+
+let state = {
+  paused: false, mode: 'reactor', node: '—', latency: null, note: '',
+  auto: false, context: '', line: '', skip_pending: false,
+  last_action: '', last_error: ''
+};
+
+function setStatus(text, kind = '') {
+  mascotStatusEl.textContent = text;
+  mascotStatusEl.classList.toggle('error', kind === 'error');
+}
+
+function updateSoundButton() {
+  const on = isAudioUnlocked();
+  soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  soundBtn.textContent = on ? 'Sound on' : 'Enable sound';
+}
+
+updateSoundButton();
+soundBtn.addEventListener('click', async () => {
+  soundBtn.disabled = true;
+  try {
+    await enableAudio(voiceAudio);
+    setStatus('Sound enabled. Press Speak line to hear it.');
+  } catch (e) {
+    setStatus(`Could not enable sound: ${e.message}`, 'error');
+  } finally {
+    soundBtn.disabled = false;
+    updateSoundButton();
+  }
+});
+
+function renderStatus() {
+  stateEl.textContent = state.paused ? 'Paused' : 'Live';
+  modeLabel.textContent = state.mode;
+  latencyEl.textContent = state.latency == null ? '— ms' : `${state.latency} ms`;
+  lastEl.textContent = state.last_action || '—';
+  errorEl.hidden = !state.last_error;
+  errorEl.textContent = state.last_error || '';
+  for (const b of modeButtons) b.classList.toggle('active', b.dataset.mode === state.mode);
+  autoEl.setAttribute('aria-pressed', state.auto ? 'true' : 'false');
+  autoEl.textContent = `Auto: ${state.auto ? 'On' : 'Off'}`;
+  lineEl.textContent = state.line || 'No line yet';
+  const q = state.query || state.search_query || '';
+  queryEl.textContent = q ? `Query: ${q}` : '';
+  queryEl.hidden = !q;
+  if (document.activeElement !== contextEl && contextEl.value !== (state.context || '')) contextEl.value = state.context || '';
+  if (document.activeElement !== personaEl && personaEl.value !== (state.persona || '')) personaEl.value = state.persona || '';
+  if (document.activeElement !== maxWordsEl && Number(maxWordsEl.value) !== Number(state.max_words ?? 150)) maxWordsEl.value = state.max_words ?? 150;
+  if (document.activeElement !== searchSentencesEl && Number(searchSentencesEl.value) !== Number(state.search_sentences ?? 2)) searchSentencesEl.value = state.search_sentences ?? 2;
+  if (document.activeElement !== autoCheck) autoCheck.checked = Boolean(state.auto);
+  updateButtons();
+  statusDetailEl.innerHTML = `
+    <div class="row"><span class="k">State</span><span class="v">${state.paused ? 'Paused' : 'Live'}</span></div>
+    <div class="row"><span class="k">Mode</span><span class="v">${state.mode}</span></div>
+    <div class="row"><span class="k">Node</span><span class="v">${state.node}</span></div>
+    <div class="row"><span class="k">Latency</span><span class="v">${state.latency == null ? '—' : state.latency + ' ms'}</span></div>
+    <div class="row"><span class="k">Note</span><span class="v">${state.note || '—'}</span></div>
+    <div class="row"><span class="k">Auto</span><span class="v">${state.auto ? 'On' : 'Off'}</span></div>
+    <div class="row"><span class="k">Skip</span><span class="v">${state.skip_pending ? 'Queued' : '—'}</span></div>
+    <div class="row"><span class="k">Last</span><span class="v">${state.last_action || '—'}</span></div>
+    <div class="row"><span class="k">Error</span><span class="v">${state.last_error || '—'}</span></div>
+  `;
+  if (state.last_error) setStatus(`Last: ${state.last_error}`, 'error');
+  else if (state.last_action === 'skipped') setStatus('Skipped next line');
+  else if (state.last_action === 'paused') setStatus('Paused');
+  else if (state.last_action === 'resumed') setStatus('Resumed');
+  else if (state.last_action === 'generated') setStatus('Last line generated');
+  else setStatus('');
+}
+
+let busy = false;
+const actionButtons = [pauseBtn, skipBtn, nextBtn, autoEl, ...modeButtons, saveSettingsBtn, speakBtn, listenBtn, talkHold, stopPlaybackBtn];
+function setBusy(on, label = 'Working…') {
+  busy = on;
+  for (const b of actionButtons) b.disabled = on;
+  if (on) setStatus(label);
+}
+async function withBusy(fn, label = 'Working…') {
+  if (busy) return;
+  setBusy(true, label);
+  try { await fn(); } catch (e) { setStatus(String(e), 'error'); }
+  finally { setBusy(false); }
+}
+async function fetchJSON(url, options = {}, ms = 15000) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(url, { ...options, signal: ctl.signal });
+    if (!r.ok) throw new Error(await r.text());
+    return await r.json();
+  } finally { clearTimeout(timer); }
+}
+async function poll() {
+  try {
+    const r = await fetch('/api/state', { cache: 'no-store' });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    state = await r.json();
+    renderStatus();
+    dotEl.classList.remove('off');
+    netEl.textContent = 'Live';
+  } catch (e) {
+    netEl.textContent = 'Offline';
+    dotEl.classList.add('off');
+  }
+}
+
+async function control(action, extra = {}) {
+  try {
+    state = await fetchJSON('/api/control', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, ...extra })
+    });
+    renderStatus();
+    return state;
+  } catch (e) {
+    setStatus(String(e), 'error');
+    return null;
+  }
+}
+
+async function saveSettings() {
+  try {
+    const r = await fetch('/api/control', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'settings',
+        persona: personaEl.value,
+        max_words: Number(maxWordsEl.value) || 150,
+        search_sentences: Number(searchSentencesEl.value) || 2
+      })
+    });
+    if (!r.ok) throw new Error(await r.text());
+    state = await r.json();
+    renderStatus();
+    setStatus('Settings saved');
+  } catch (e) {
+    setStatus(String(e), 'error');
+  }
+}
+
+saveSettingsBtn.addEventListener('click', () => withBusy(saveSettings, 'Saving…'));
+
+async function nextLine() {
+  try {
+    const data = await fetchJSON('/api/mascot/next', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ context: contextEl.value })
+    });
+    state = data;
+    renderStatus();
+    if (data.skipped) setStatus('Skipped next line');
+    else if (data.ok) setStatus('Line generated');
+    else setStatus(data.reason || data.last_error || 'Not generated', data.reason || data.last_error ? 'error' : '');
+  } catch (e) {
+    setStatus(String(e), 'error');
+  }
+}
+
+pauseBtn.addEventListener('click', () => withBusy(() => control(state.paused ? 'resume' : 'pause'), 'Paused…'));
+skipBtn.addEventListener('click', () => withBusy(() => control('skip'), 'Skipping…'));
+nextBtn.addEventListener('click', () => withBusy(nextLine, 'Generating…'));
+autoEl.addEventListener('click', () => withBusy(async () => {
+  const nextAuto = autoEl.getAttribute('aria-pressed') !== 'true';
+  await control('context', { context: contextEl.value });
+  await control('auto', { auto: nextAuto });
+}, 'Updating…'));
+for (const b of modeButtons) {
+  b.addEventListener('click', () => withBusy(() => control('mode', { mode: b.dataset.mode }), 'Mode…'));
+}
+
+function isTypingTarget(target) {
+  return Boolean(target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable));
+}
+
+let recorder = null;
+let micStream = null;
+let chunks = [];
+let mediaType = '';
+let recording = false;
+let activeMode = null;
+let processing = false;
+let voiceBusy = false;
+let speakToken = 0;
+let voiceUrl = '';
+let stopTimer = 0;
+
+function stopRecording() {
+  if (!recording || !recorder || recorder.state !== 'recording') return;
+  clearTimeout(stopTimer);
+  recorder.stop();
+}
+
+async function startListening(mode) {
+  if (processing) return;
+  if (recording) {
+    if (activeMode === mode) stopRecording();
+    else setStatus('Stop the current listen first.', 'error');
+    return;
+  }
+  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+    setStatus('Mic needs HTTPS or localhost. Open the Tailscale HTTPS URL on the phone.', 'error');
+    return;
+  }
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    mediaType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/wav';
+    recorder = new MediaRecorder(micStream, mediaType ? { mimeType: mediaType } : undefined);
+    chunks = [];
+    recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+    recorder.onstop = async () => {
+      micStream?.getTracks().forEach((track) => track.stop());
+      micStream = null;
+      const type = recorder.mimeType || mediaType || 'application/octet-stream';
+      const blob = new Blob(chunks, { type });
+      recording = false;
+      activeMode = null;
+      updateButtons();
+      await uploadAndProcess(mode, blob);
+    };
+    recorder.start();
+    recording = true;
+    activeMode = mode;
+    updateButtons();
+    setStatus('Listening… tap again to stop.', 'recording');
+    clearTimeout(stopTimer);
+    stopTimer = setTimeout(() => { if (recording) stopRecording(); }, 15000);
+  } catch (e) {
+    micStream?.getTracks().forEach((track) => track.stop());
+    micStream = null;
+    recorder = null;
+    setStatus(`Mic error: ${e.message}`, 'error');
+  }
+}
+
+async function uploadAndProcess(mode, blob) {
+  processing = true;
+  updateButtons();
+  setStatus('Sending audio…');
+  try {
+    const sttResponse = await fetch('/api/stt', {
+      method: 'POST',
+      headers: { 'Content-Type': blob.type || 'application/webm' },
+      body: blob
+    });
+    const sttData = await sttResponse.json().catch(() => ({}));
+    if (!sttResponse.ok) throw new Error(sttData.error || sttData.detail || `STT HTTP ${sttResponse.status}`);
+    const text = String(sttData.text || sttData.transcription || sttData.result || '').trim();
+    if (!text) throw new Error('No speech detected.');
+    setStatus(`Heard: ${text}`);
+    const r = await fetch('/api/mascot/next', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ context: `${contextEl.value}\n${text}` })
+    });
+    const data = await r.json();
+    state = data;
+    renderStatus();
+    setStatus(data.ok ? 'Line generated' : (data.reason || 'Not generated'), data.ok ? '' : 'error');
+  } catch (e) {
+    setStatus(`Error: ${e.message}`, 'error');
+  } finally {
+    processing = false;
+    updateButtons();
+    renderStatus();
+  }
+}
+
+function updateButtons() {
+  speakBtn.disabled = voiceBusy || !state.line;
+  listenBtn.disabled = processing;
+  talkHold.disabled = processing;
+  const searching = recording && (activeMode === 'search' || activeMode === 'llm' || activeMode === 'search_freellmapi');
+  speakBtn.textContent = voiceBusy ? 'Generating…' : 'Speak line';
+  listenBtn.textContent = recording ? 'Stop listening' : 'Listen';
+  talkHold.textContent = recording ? 'Release to stop' : 'Hold to talk';
+  listenBtn.classList.toggle('recording', recording);
+  talkHold.classList.toggle('recording', recording);
+  void searching;
+}
+
+listenBtn.addEventListener('click', () => {
+  if (recording) stopRecording();
+  else startListening('search');
+});
+talkHold.addEventListener('touchstart', (e) => { e.preventDefault(); startListening('search'); }, { passive: false });
+talkHold.addEventListener('touchend', stopRecording);
+talkHold.addEventListener('touchcancel', stopRecording);
+talkHold.addEventListener('mousedown', (e) => { e.preventDefault(); startListening('search'); });
+talkHold.addEventListener('mouseup', stopRecording);
+talkHold.addEventListener('mouseleave', stopRecording);
+
+async function speakLine() {
+  const text = state.line || '';
+  if (!text.trim()) { setStatus('No line to speak yet.', 'error'); return; }
+  const token = ++speakToken;
+  voiceBusy = true;
+  updateButtons();
+  setStatus('Generating speech…');
+  try {
+    const r = await fetch('/api/voice', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text })
+    });
+    if (!r.ok) throw new Error((await r.text()).slice(0, 300) || `HTTP ${r.status}`);
+    const blob = await r.blob();
+    if (token !== speakToken) return;
+    if (voiceUrl) URL.revokeObjectURL(voiceUrl);
+    voiceUrl = URL.createObjectURL(blob);
+    voiceAudio.src = voiceUrl;
+    await voiceAudio.play();
+    setStatus('Playing line.');
+  } catch (e) {
+    if (token !== speakToken) return;
+    if (e && e.name === 'NotAllowedError') setStatus('Audio was blocked. Tap “Enable sound” and try Speak line again.', 'error');
+    else setStatus(`TTS error: ${e.message}`, 'error');
+  } finally {
+    voiceBusy = false;
+    updateButtons();
+  }
+}
+
+speakBtn.addEventListener('click', speakLine);
+
+stopPlaybackBtn.addEventListener('click', () => {
+  speakToken++;
+  voiceAudio.pause();
+  try { voiceAudio.currentTime = 0; } catch (_) {}
+  setStatus('Stopped');
+});
+
+voiceAudio.addEventListener('ended', () => { if (!recording) setStatus('Idle'); });
+voiceAudio.addEventListener('pause', () => { if (!recording) setStatus('Idle'); });
+voiceAudio.addEventListener('error', () => setStatus('Audio playback error.', 'error'));
+
+window.addEventListener('keydown', (e) => {
+  if (e.code !== 'Space' || e.repeat || isTypingTarget(e.target)) return;
+  e.preventDefault();
+  startListening('search');
+});
+window.addEventListener('keyup', (e) => {
+  if (e.code !== 'Space' || isTypingTarget(e.target)) return;
+  e.preventDefault();
+  stopRecording();
+});
+window.addEventListener('blur', stopRecording);
+window.addEventListener('pagehide', () => { if (recording) stopRecording(); });
+
+poll();
+setInterval(poll, 5000);
+</script>
+</body>
+</html>
+<script>
+// Long-press-to-scroll: hold 300ms, then drag up/down to scroll
+document.addEventListener("DOMContentLoaded", () => {
+  const main = document.getElementById("main");
+  if (!main) return;
+  let holdTimer = null;
+  let dragging = false;
+  let lastY = 0;
+
+  main.addEventListener("mousedown", (e) => {
+    if (e.button !== 0) return;
+    holdTimer = setTimeout(() => {
+      dragging = true;
+      lastY = e.clientY;
+    }, 300);
+  });
+
+  main.addEventListener("mousemove", (e) => {
+    if (!dragging) return;
+    e.preventDefault();
+    const delta = lastY - e.clientY;
+    main.scrollTop += delta;
+    lastY = e.clientY;
+  });
+
+  main.addEventListener("mouseup", () => {
+    clearTimeout(holdTimer);
+    holdTimer = null;
+    dragging = false;
+  });
+
+  main.addEventListener("mouseleave", () => {
+    clearTimeout(holdTimer);
+    holdTimer = null;
+    dragging = false;
+  });
+});
+</script>
