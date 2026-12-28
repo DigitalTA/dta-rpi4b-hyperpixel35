@@ -25,6 +25,8 @@ for i in $(seq 1 10); do
   sleep 2
 done
 
+sudo /usr/local/bin/hyperpixel-init
+
 # Start kiosk
 /usr/lib/chromium/chromium --ozone-platform=wayland --no-sandbox --kiosk --password-store=basic http://localhost:8765/console-touch.html >/tmp/chromium-kiosk.log 2>&1 &
 for i in $(seq 1 20); do
