@@ -4,14 +4,29 @@
 /usr/bin/lxsession-xdg-autostart
 
 # 3.5" portrait kiosk: HDMI off, fullscreen touch console
+# Wait for DPI-1 connector to appear
+for i in $(seq 1 60); do
+  [ -d /sys/class/drm/card1-DPI-1 ] && break
+  sleep 1
+done
+
+# Wait for server to be ready
 for i in $(seq 1 60); do
   curl -fsS --max-time 2 http://127.0.0.1:8765/api/state >/dev/null 2>&1 && break
   sleep 1
 done
-sleep 6
+
+# Turn off HDMI, apply portrait transform (retry until success)
 wlr-randr --output HDMI-A-1 --off 2>/dev/null || true
-wlr-randr --output DPI-1 --pos 0,0 --transform 90 2>/dev/null || true
-chromium --ozone-platform=wayland --no-sandbox --kiosk --password-store=basic http://localhost:8765/console-touch.html >/tmp/chromium-kiosk.log 2>&1 &
+for i in $(seq 1 10); do
+  if wlr-randr --output DPI-1 --pos 0,0 --transform 90 2>/dev/null; then
+    break
+  fi
+  sleep 2
+done
+
+# Start kiosk
+/usr/lib/chromium/chromium --ozone-platform=wayland --no-sandbox --kiosk --password-store=basic http://localhost:8765/console-touch.html >/tmp/chromium-kiosk.log 2>&1 &
 for i in $(seq 1 20); do
   pgrep -f 'chromium.*console-touch' >/dev/null && break
   sleep 1

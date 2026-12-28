@@ -1,0 +1,12 @@
+[Unit]
+Description=HyperPixel LCD Touch Screen Driver Daemon
+After=multi-user.target
+Wants=multi-user.target
+
+[Service]
+ExecStart=/usr/local/bin/hyperpixel-touch3.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
