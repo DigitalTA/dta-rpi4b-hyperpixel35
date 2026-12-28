@@ -4,10 +4,12 @@
 
 ## 3.5" Pimoroni HyperPixel (PIM297) on Raspberry Pi 4B
 
-### Current Status ✅ WORKING
-- **Display**: Working — fullscreen landscape, kiosk running (HTTP 200)
-- **Touch**: Working — Python 3 daemon (`/usr/local/bin/hyperpixel-touch3.py`), service active
-- **Backlight**: Working (GPIO 19)
+### Current Status ❌ BROKEN (since ~01:00 EET Dec 28)
+- **Display**: BROKEN — garbled bottom strip (~1/6–1/5 of panel), sometimes fully blank. Backlight sysfs brightness=1 (on), but panel output is garbled.
+- **Touch**: Still enumerated (ADS7846, i2c bus 3, addr 0x5c), but kiosk not running (crashed during break).
+- **DPI-1 connector**: Exists and connected/enabled (800x480@64Hz, transform 90), but image is garbled.
+- **Root cause**: `wlr-randr --output DPI-1 --off` killed connector at kernel level. After reboot, vc4-kms-dpi-generic creates DPI-1 but with wrong vertical timing (firmware bug), producing garbled strip. Custom overlay (vc4-kms-dpi-35.dtbo) does NOT create DPI-1 on kernel 6.18.
+- **No file changes** in /boot/firmware/ after Dec 24 — break happened between ~23:00–01:00 Dec 27/28.
 
 ### Working Config
 ```
